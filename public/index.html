@@ -282,26 +282,29 @@
         <!-- Optional Bonus Guess Panel -->
         <details id="bonus-drawer" class="panel bonus-drawer">
           <summary>
-            <span>✨ Bónusz tippek zsetonért</span>
-            <span class="muted-small">pontos év: +2🪙 · előadó+cím: +1🪙</span>
+            <span>✨ Bónusz tippek pontért &amp; zsetonért</span>
+            <span class="muted-small">sorozat · pontos év · előadó/cím</span>
           </summary>
           <div class="bonus-grid">
             <div class="field-group compact">
-              <label for="guess-artist">Előadó</label>
+              <label for="guess-artist">Előadó (+40p/+1🪙, mindkettő +100p/+2🪙)</label>
               <input id="guess-artist" type="text" placeholder="pl. Queen vagy Tankcsapda" />
             </div>
             <div class="field-group compact">
-              <label for="guess-title">Dal címe</label>
+              <label for="guess-title">Dal címe (+40p/+1🪙, mindkettő +100p/+2🪙)</label>
               <input id="guess-title" type="text" placeholder="pl. Mennyország Tourist" />
             </div>
             <div class="field-group compact" id="guess-year-wrap">
-              <label for="guess-year">Pontos év (±0=+2🪙, ±1=+1🪙)</label>
+              <label for="guess-year">Pontos év (±0: +100p/+2🪙 · ±1–2: +50p/+1🪙 · ±3–5: +20p)</label>
               <input id="guess-year" type="number" inputmode="numeric" min="1950" max="2026" placeholder="pl. 1999" />
             </div>
             <button type="button" id="btn-confident-toggle" class="confident-btn">
-              🔥 Biztos tipp (1🪙 tét → +2🪙 bónusz)
+              🔥 Biztos tipp (1🪙 tét → +80p és +2🪙 bónusz!)
             </button>
           </div>
+          <p class="muted-small" style="margin:10px 0 0;">
+            Helyes hely: <strong>+100p + 1 kártya</strong> · Sorozat: <strong>+25p/találat</strong> (3-nál +1🪙). Minden beírt tipp magától mentődik, az idő lejártakor is érvényes!
+          </p>
         </details>
 
         <!-- Live Lock-In Progress (Simultaneous) -->

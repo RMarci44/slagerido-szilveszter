@@ -886,8 +886,10 @@
       const currentSlot = sub.slotIndex !== undefined && sub.slotIndex !== null ? sub.slotIndex : localSlotIndex;
       els.timelineTitle.textContent = 'Saját idővonalad';
       els.timelineHint.textContent = locked
-        ? '✅ Tipped rögzítve! Várunk a többiekre...'
-        : 'Koppints egy „+ IDE” helyre a rejtélyes dal elhelyezéséhez';
+        ? '✅ Kész! Várunk a többiekre...'
+        : currentSlot !== null && currentSlot !== undefined
+          ? '✅ Tipp mentve! Lejártakor magától is elfogadjuk (még átrakhatod).'
+          : 'Koppints egy „+ IDE” helyre — okézni sem kötelező!';
       els.bonusDrawer.classList.remove('hidden');
 
       if (currentSlot !== null && currentSlot !== undefined && me) {
@@ -919,7 +921,7 @@
       for (const p of state.players) {
         const pill = document.createElement('span');
         pill.className = `lock-pill${p.hasLocked ? ' done' : ''}`;
-        pill.textContent = `${p.avatar} ${p.name}${p.hasLocked ? ' ✓' : ''}`;
+        pill.textContent = `${p.avatar} ${p.name}${p.hasLocked ? ' ✓' : p.hasPlaced ? ' •' : ''}`;
         els.lockedStrip.appendChild(pill);
       }
     } else {
@@ -1000,11 +1002,15 @@
     if (lr.mode === 'simultaneous') {
       const mine = lr.results.find((r) => r.playerId === myPlayerId);
       if (!mine || !mine.placed) {
-        els.revealVerdict.textContent = `A helyes év: ${song.year} — ebben a körben nem tippeltél.`;
+        els.revealVerdict.textContent = mine && mine.pointsDelta > 0
+          ? `A helyes év: ${song.year} — idővonal nélkül, de +${mine.pointsDelta}p bónusz!`
+          : `A helyes év: ${song.year} — ebben a körben nem tippeltél.`;
       } else if (mine.correct) {
-        els.revealVerdict.textContent = `✅ TELITALÁLAT! A ${song.year}-es kártya bekerült az idővonaladra!`;
+        els.revealVerdict.textContent = `✅ TELITALÁLAT! +${mine.pointsDelta} pont és ${song.year}-es kártya!${mine.autoSubmitted ? ' (automatikusan mentve)' : ''}`;
       } else {
-        els.revealVerdict.textContent = `❌ Majdnem! Ez a dal ${song.year}-ben jelent meg.`;
+        els.revealVerdict.textContent = mine.pointsDelta > 0
+          ? `❌ Majdnem! ${song.year}-ben jelent meg — de +${mine.pointsDelta}p bónuszt szereztél!`
+          : `❌ Majdnem! Ez a dal ${song.year}-ben jelent meg.`;
       }
 
       els.revealResultsList.innerHTML = '';
@@ -1012,39 +1018,46 @@
         const row = document.createElement('div');
         row.className = `result-row${r.correct ? ' ok' : ''}`;
         const extras = [];
-        if (r.exactYearBonus) extras.push(`év +${r.exactYearBonus}🪙`);
-        if (r.nameBonus) extras.push(`cím +1🪙`);
-        if (r.betDelta > 0) extras.push(`tét +${r.betDelta}🪙`);
-        if (r.betDelta < 0) extras.push(`tét ${r.betDelta}🪙`);
+        if (r.pointsDelta > 0) extras.push(`+${r.pointsDelta}p`);
+        if (r.yearDiff === 0) extras.push('🎯 év');
+        else if (r.yearDiff !== null && r.yearDiff <= 2) extras.push(`±${r.yearDiff}év`);
+        if (r.artistOk && r.titleOk) extras.push('🎤🎵');
+        else if (r.artistOk) extras.push('🎤');
+        else if (r.titleOk) extras.push('🎵');
+        if (r.streak >= 2) extras.push(`🔥${r.streak}x`);
+        if (r.betDelta > 0) extras.push(`+${r.betDelta}🪙`);
+        if (r.betDelta < 0) extras.push(`${r.betDelta}🪙`);
         row.innerHTML = `
-          <span>${escapeHtml(r.avatar)} <strong>${escapeHtml(r.name)}</strong> ${r.correct ? '✅' : r.placed ? '❌' : '—'}</span>
+          <span>${escapeHtml(r.avatar)} <strong>${escapeHtml(r.name)}</strong> ${r.correct ? '✅' : r.placed ? '❌' : '—'}${r.autoSubmitted ? ' <span class="muted-small">(auto)</span>' : ''}</span>
           <span class="result-row-badges">
             ${extras.length ? `<span>${extras.join(' · ')}</span>` : ''}
             <span>🃏 ${r.cardCount}</span>
+            <span>⭐ ${r.points || 0}</span>
           </span>
         `;
         els.revealResultsList.appendChild(row);
       }
     } else {
       if (lr.activeCorrect) {
-        els.revealVerdict.textContent = `✅ ${lr.activeName} eltalálta! (${song.year})`;
+        els.revealVerdict.textContent = `✅ ${lr.activeName} eltalálta! (${song.year}) +${lr.activePointsDelta || 100}p`;
       } else if (lr.stolenBy) {
-        els.revealVerdict.textContent = `⚡ ${lr.stolenBy.avatar} ${lr.stolenBy.name} sikeresen ellopta a ${song.year}-es kártyát!`;
+        els.revealVerdict.textContent = `⚡ ${lr.stolenBy.avatar} ${lr.stolenBy.name} sikeresen ellopta a ${song.year}-es kártyát (+120p)!`;
       } else {
         els.revealVerdict.textContent = `❌ ${lr.activeName} mellétippelt! A helyes év: ${song.year}.`;
       }
 
       els.revealResultsList.innerHTML = '';
       if (lr.nameBonus) {
+        const label = lr.artistOk && lr.titleOk ? 'Előadó & cím +100p (+2🪙)' : 'Részleges cím/előadó +40p (+1🪙)';
         const row = document.createElement('div');
         row.className = 'result-row ok';
-        row.innerHTML = `<span>${escapeHtml(lr.activeAvatar)} ${escapeHtml(lr.activeName)}</span><span>Előadó & cím +1🪙</span>`;
+        row.innerHTML = `<span>${escapeHtml(lr.activeAvatar)} ${escapeHtml(lr.activeName)}</span><span>${label}</span>`;
         els.revealResultsList.appendChild(row);
       }
       for (const ch of lr.challengeOutcomes || []) {
         const row = document.createElement('div');
         row.className = `result-row${ch.won ? ' ok' : ''}`;
-        row.innerHTML = `<span>${escapeHtml(ch.avatar)} ${escapeHtml(ch.name)}</span><span>${ch.won ? '⚡ Lopás sikeres!' : '−1🪙'}</span>`;
+        row.innerHTML = `<span>${escapeHtml(ch.avatar)} ${escapeHtml(ch.name)}</span><span>${ch.won ? '⚡ Lopás sikeres! (+120p)' : '−1🪙'}</span>`;
         els.revealResultsList.appendChild(row);
       }
     }
@@ -1071,7 +1084,7 @@
         <span class="podium-rank">${medals[i] || '🏅'}</span>
         <span class="podium-avatar">${escapeHtml(w.avatar)}</span>
         <strong>${escapeHtml(w.name)}</strong>
-        <span class="muted-small">🃏 ${w.cardCount} · 🪙 ${w.tokens}</span>
+        <span class="muted-small">🃏 ${w.cardCount} · ⭐ ${w.points || 0}p · 🪙 ${w.tokens}</span>
       `;
       els.podiumCards.appendChild(card);
     });
@@ -1086,7 +1099,7 @@
       li.className = `standing-row${p.id === myPlayerId ? ' me' : ''}`;
       li.innerHTML = `
         <span><strong>${idx + 1}.</strong> ${escapeHtml(p.avatar)} <strong>${escapeHtml(p.name)}</strong></span>
-        <span class="result-row-badges"><span>🃏 ${p.cardCount}/${state.settings.targetCards}</span><span>🪙 ${p.tokens}</span></span>
+        <span class="result-row-badges"><span>🃏 ${p.cardCount}/${state.settings.targetCards}</span><span>⭐ ${p.points || 0}p</span><span>🪙 ${p.tokens}</span></span>
       `;
       targetEl.appendChild(li);
     });
@@ -1110,13 +1123,14 @@
       const placed = sub.slotIndex !== undefined && sub.slotIndex !== null;
       const locked = Boolean(sub.locked);
       const lockedCount = state.players.filter((p) => p.hasLocked).length;
+      const placedCount = state.players.filter((p) => p.hasPlaced).length;
       els.btnLockGuess.disabled = !placed || locked;
       els.btnLockGuess.textContent = locked
-        ? '✅ Tipped rögzítve!'
+        ? '✅ Kész vagyok!'
         : placed
-          ? 'Tipp rögzítése 🔒'
-          : 'Válassz helyet az idővonalon';
-      els.simLockStatus.textContent = `${lockedCount}/${state.players.length} játékos végzett`;
+          ? 'Kész vagyok ✓ (gyorsítás)'
+          : 'Koppints a helyre az idővonalon';
+      els.simLockStatus.textContent = `${placedCount}/${state.players.length} tippelt · ${lockedCount}/${state.players.length} kész (lejártakor magától érvényes)`;
     } else if (state.phase === 'playing' && isClassic && state.activePlayerId === myPlayerId) {
       els.actionClassicActive.classList.remove('hidden');
       const placed = state.myClassicGuess?.slotIndex !== null && state.myClassicGuess?.slotIndex !== undefined;
@@ -1328,6 +1342,40 @@
     wsSend({ type: 'restart_lobby' });
   });
 
+  // Auto-sync bonus text/year inputs silently so guesses always count even without pressing OK/ready!
+  let draftSyncTimer = null;
+  function syncDraftSilently() {
+    if (!roomState || roomState.phase !== 'playing') return;
+    if (roomState.settings.mode === 'simultaneous') {
+      if (roomState.mySubmission?.locked) return;
+      wsSend({
+        type: 'submit_guess',
+        slotIndex: localSlotIndex ?? roomState.mySubmission?.slotIndex ?? null,
+        guessArtist: els.guessArtist.value.trim(),
+        guessTitle: els.guessTitle.value.trim(),
+        guessYear: els.guessYear.value.trim(),
+        confident: localConfident,
+        lock: false,
+        silent: true
+      });
+    } else if (roomState.activePlayerId === myPlayerId && !roomState.activeLocked) {
+      wsSend({
+        type: 'classic_place',
+        slotIndex: localSlotIndex ?? roomState.myClassicGuess?.slotIndex ?? null,
+        guessArtist: els.guessArtist.value.trim(),
+        guessTitle: els.guessTitle.value.trim(),
+        lock: false,
+        silent: true
+      });
+    }
+  }
+  [els.guessArtist, els.guessTitle, els.guessYear].forEach((input) => {
+    input.addEventListener('input', () => {
+      clearTimeout(draftSyncTimer);
+      draftSyncTimer = setTimeout(syncDraftSilently, 180);
+    });
+  });
+
   els.btnConfidentToggle.addEventListener('click', () => {
     const me = getMe();
     if (!localConfident && (me?.tokens || 0) < 1) {
@@ -1336,17 +1384,15 @@
     }
     localConfident = !localConfident;
     els.btnConfidentToggle.classList.toggle('active', localConfident);
-    if (localSlotIndex !== null) {
-      wsSend({
-        type: 'submit_guess',
-        slotIndex: localSlotIndex,
-        guessArtist: els.guessArtist.value.trim(),
-        guessTitle: els.guessTitle.value.trim(),
-        guessYear: els.guessYear.value.trim(),
-        confident: localConfident,
-        lock: false
-      });
-    }
+    wsSend({
+      type: 'submit_guess',
+      slotIndex: localSlotIndex ?? roomState?.mySubmission?.slotIndex ?? null,
+      guessArtist: els.guessArtist.value.trim(),
+      guessTitle: els.guessTitle.value.trim(),
+      guessYear: els.guessYear.value.trim(),
+      confident: localConfident,
+      lock: false
+    });
   });
 
   els.btnLockGuess.addEventListener('click', () => {

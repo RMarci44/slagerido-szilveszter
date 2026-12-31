@@ -428,6 +428,7 @@ function createRoom(hostName, hostAvatar) {
     name: String(hostName || 'Játékvezető').trim().slice(0, 20) || 'Játékvezető',
     avatar: hostAvatar || '🍾',
     tokens: 2,
+    points: 0,
     timeline: [],
     streak: 0,
     totalCorrect: 0,
@@ -491,6 +492,7 @@ function clearRoomTimer(room) {
 function getOrderedPlayers(room) {
   return [...room.players.values()].sort((a, b) => {
     if (b.timeline.length !== a.timeline.length) return b.timeline.length - a.timeline.length;
+    if ((b.points || 0) !== (a.points || 0)) return (b.points || 0) - (a.points || 0);
     if (b.tokens !== a.tokens) return b.tokens - a.tokens;
     return a.joinedAt - b.joinedAt;
   });
@@ -506,6 +508,7 @@ function buildRoomPayload(room, viewerId) {
       name: p.name,
       avatar: p.avatar,
       tokens: p.tokens,
+      points: p.points || 0,
       timeline: p.timeline,
       cardCount: p.timeline.length,
       streak: p.streak,
@@ -660,9 +663,10 @@ async function startGame(room) {
   room.turnOrder = shuffle(connectedPlayers.map((p) => p.id));
   room.turnIndex = 0;
 
-  // Give each player 1 starting year card & 2 tokens
+  // Give each player 1 starting year card, 2 tokens, and 0 points
   for (const p of connectedPlayers) {
     p.tokens = 2;
+    p.points = 0;
     p.streak = 0;
     p.totalCorrect = 0;
     if (room.deckPool.length > 0) {
@@ -770,14 +774,23 @@ function revealRound(room) {
 
   if (room.settings.mode === 'simultaneous') {
     for (const p of room.players.values()) {
+      // Auto-accept whatever draft guess the player has selected — even if they didn't press "lock/OK"!
       const sub = room.submissions[p.id];
-      const placed = sub && sub.slotIndex !== undefined && sub.slotIndex !== null;
+      const placed = Boolean(sub && sub.slotIndex !== undefined && sub.slotIndex !== null);
       let correct = false;
+      let autoSubmitted = false;
+      let pointsDelta = 0;
+      let streakBonus = 0;
+      let streakTokenBonus = 0;
       let exactYearBonus = 0;
+      let yearDiff = null;
+      let artistOk = false;
+      let titleOk = false;
       let nameBonus = 0;
       let betDelta = 0;
 
       if (placed) {
+        autoSubmitted = !sub.locked;
         correct = isPlacementCorrect(p.timeline, sub.slotIndex, song.year);
         if (correct) {
           p.timeline = insertCardSorted(p.timeline, {
@@ -788,48 +801,87 @@ function revealRound(room) {
           });
           p.streak += 1;
           p.totalCorrect += 1;
+          pointsDelta += 100;
+          if (p.streak >= 2) {
+            streakBonus = Math.min(100, (p.streak - 1) * 25);
+            pointsDelta += streakBonus;
+          }
+          if (p.streak > 0 && p.streak % 3 === 0) {
+            streakTokenBonus = 1;
+          }
         } else {
           p.streak = 0;
         }
+      } else {
+        p.streak = 0;
+      }
 
-        // Exact year bonus
+      // Bonus guesses still count even if the player typed them without locking in!
+      if (sub) {
+        // Year accuracy bonus (±0: +100p +2🪙, ±1-2: +50p +1🪙, ±3-5: +20p)
         if (sub.guessYear !== '' && sub.guessYear !== null && sub.guessYear !== undefined) {
           const gy = parseInt(sub.guessYear, 10);
-          if (gy === song.year) exactYearBonus = 2;
-          else if (Math.abs(gy - song.year) === 1) exactYearBonus = 1;
+          if (Number.isFinite(gy)) {
+            yearDiff = Math.abs(gy - song.year);
+            if (yearDiff === 0) {
+              exactYearBonus = 2;
+              pointsDelta += 100;
+            } else if (yearDiff <= 2) {
+              exactYearBonus = 1;
+              pointsDelta += 50;
+            } else if (yearDiff <= 5) {
+              pointsDelta += 20;
+            }
+          }
         }
 
-        // Artist + Title bonus
+        // Artist & Title bonus (now rewards partial hits too!)
         if (room.settings.allowBonusGuess && (sub.guessArtist || sub.guessTitle)) {
-          const artistOk = sub.guessArtist ? fuzzyMatch(sub.guessArtist, song.artist) : false;
-          const titleOk = sub.guessTitle ? fuzzyMatch(sub.guessTitle, song.title) : false;
-          if (artistOk && titleOk) nameBonus = 1;
+          artistOk = sub.guessArtist ? fuzzyMatch(sub.guessArtist, song.artist) : false;
+          titleOk = sub.guessTitle ? fuzzyMatch(sub.guessTitle, song.title) : false;
+          if (artistOk && titleOk) {
+            nameBonus = 2;
+            pointsDelta += 100;
+          } else if (artistOk || titleOk) {
+            nameBonus = 1;
+            pointsDelta += 40;
+          }
         }
 
-        // Confident bet ("Biztos tipp!")
-        if (sub.confident && p.tokens >= 1) {
+        // Confident bet ("Biztos tipp!") only applies when a slot was placed
+        if (placed && sub.confident && p.tokens >= 1) {
           if (correct) {
             betDelta = 2;
+            pointsDelta += 80;
           } else {
             betDelta = -1;
           }
         }
-
-        p.tokens = Math.max(0, p.tokens + exactYearBonus + nameBonus + betDelta);
-      } else {
-        p.streak = 0;
       }
+
+      const totalTokensDelta = exactYearBonus + nameBonus + streakTokenBonus + betDelta;
+      p.tokens = Math.max(0, p.tokens + totalTokensDelta);
+      p.points = (p.points || 0) + pointsDelta;
 
       results.push({
         playerId: p.id,
         name: p.name,
         avatar: p.avatar,
         placed,
+        autoSubmitted,
         correct,
+        streak: p.streak,
+        streakBonus,
+        streakTokenBonus,
         exactYearBonus,
+        yearDiff,
+        artistOk,
+        titleOk,
         nameBonus,
         betDelta,
-        totalTokensDelta: exactYearBonus + nameBonus + betDelta,
+        pointsDelta,
+        totalTokensDelta,
+        points: p.points,
         cardCount: p.timeline.length,
         tokens: p.tokens
       });
@@ -837,7 +889,12 @@ function revealRound(room) {
 
     room.lastReveal = {
       mode: 'simultaneous',
-      results: results.sort((a, b) => Number(b.correct) - Number(a.correct) || b.totalTokensDelta - a.totalTokensDelta)
+      results: results.sort(
+        (a, b) =>
+          Number(b.correct) - Number(a.correct) ||
+          b.pointsDelta - a.pointsDelta ||
+          b.totalTokensDelta - a.totalTokensDelta
+      )
     };
   } else {
     // Classic mode
@@ -845,12 +902,20 @@ function revealRound(room) {
     const activePlaced = room.activeSlotIndex !== null && room.activeSlotIndex !== undefined;
     const activeCorrect = active && activePlaced ? isPlacementCorrect(active.timeline, room.activeSlotIndex, song.year) : false;
 
+    let artistOk = false;
+    let titleOk = false;
     let nameBonus = 0;
+    let activePointsDelta = 0;
     if (active && room.settings.allowBonusGuess && (room.activeGuessArtist || room.activeGuessTitle)) {
-      const aOk = room.activeGuessArtist ? fuzzyMatch(room.activeGuessArtist, song.artist) : false;
-      const tOk = room.activeGuessTitle ? fuzzyMatch(room.activeGuessTitle, song.title) : false;
-      if (aOk && tOk) {
+      artistOk = room.activeGuessArtist ? fuzzyMatch(room.activeGuessArtist, song.artist) : false;
+      titleOk = room.activeGuessTitle ? fuzzyMatch(room.activeGuessTitle, song.title) : false;
+      if (artistOk && titleOk) {
+        nameBonus = 2;
+        activePointsDelta += 100;
+        active.tokens += 2;
+      } else if (artistOk || titleOk) {
         nameBonus = 1;
+        activePointsDelta += 40;
         active.tokens += 1;
       }
     }
@@ -867,12 +932,14 @@ function revealRound(room) {
       });
       active.streak += 1;
       active.totalCorrect += 1;
+      activePointsDelta += 100 + Math.min(100, Math.max(0, active.streak - 1) * 25);
+      if (active.streak > 0 && active.streak % 3 === 0) active.tokens += 1;
       // Challengers lose their staked token
       for (const ch of room.challenges) {
         const cp = room.players.get(ch.playerId);
         if (cp) {
           cp.tokens = Math.max(0, cp.tokens - 1);
-          challengeOutcomes.push({ playerId: cp.id, name: cp.name, avatar: cp.avatar, won: false });
+          challengeOutcomes.push({ playerId: cp.id, name: cp.name, avatar: cp.avatar, won: false, pointsDelta: 0 });
         }
       }
     } else if (active) {
@@ -890,12 +957,17 @@ function revealRound(room) {
             year: song.year
           });
           cp.totalCorrect += 1;
-          challengeOutcomes.push({ playerId: cp.id, name: cp.name, avatar: cp.avatar, won: true });
+          cp.points = (cp.points || 0) + 120;
+          challengeOutcomes.push({ playerId: cp.id, name: cp.name, avatar: cp.avatar, won: true, pointsDelta: 120 });
         } else {
           cp.tokens = Math.max(0, cp.tokens - 1);
-          challengeOutcomes.push({ playerId: cp.id, name: cp.name, avatar: cp.avatar, won: false });
+          challengeOutcomes.push({ playerId: cp.id, name: cp.name, avatar: cp.avatar, won: false, pointsDelta: 0 });
         }
       }
+    }
+
+    if (active) {
+      active.points = (active.points || 0) + activePointsDelta;
     }
 
     room.turnIndex = (room.turnIndex + 1) % Math.max(1, room.turnOrder.length);
@@ -905,22 +977,26 @@ function revealRound(room) {
       activeName: active?.name || 'Játékos',
       activeAvatar: active?.avatar || '🎵',
       activeCorrect,
+      activePointsDelta,
+      artistOk,
+      titleOk,
       nameBonus,
       stolenBy,
       challengeOutcomes
     };
   }
 
-  // Check victory condition
+  // Check victory condition (ranked by cards, then points, then tokens)
   const target = Number(room.settings.targetCards) || 8;
   const contenders = getOrderedPlayers(room).filter((p) => p.timeline.length >= target);
   if (contenders.length > 0) {
     room.phase = 'gameover';
-    room.winners = contenders.slice(0, 3).map((p) => ({
+    room.winners = getOrderedPlayers(room).slice(0, 3).map((p) => ({
       id: p.id,
       name: p.name,
       avatar: p.avatar,
       cardCount: p.timeline.length,
+      points: p.points || 0,
       tokens: p.tokens
     }));
   } else {
@@ -992,6 +1068,7 @@ wss.on('connection', (ws) => {
           name: String(msg.name || 'Vendég').trim().slice(0, 20) || 'Vendég',
           avatar: AVATARS.includes(msg.avatar) ? msg.avatar : fallbackAvatar,
           tokens: 2,
+          points: 0,
           timeline: [],
           streak: 0,
           totalCorrect: 0,
@@ -1125,13 +1202,15 @@ wss.on('connection', (ws) => {
       return;
     }
 
-    // Simultaneous mode: place card & update optional guesses
+    // Simultaneous mode: place card & update optional guesses (silent draft sync + optional early lock)
     if (type === 'submit_guess' && room.settings.mode === 'simultaneous' && room.phase === 'playing') {
       const existing = room.submissions[player.id] || {};
       const slotIndex =
         msg.slotIndex !== undefined && msg.slotIndex !== null
           ? Math.max(0, Math.min(player.timeline.length, parseInt(msg.slotIndex, 10)))
-          : existing.slotIndex;
+          : existing.slotIndex !== undefined
+            ? existing.slotIndex
+            : null;
 
       room.submissions[player.id] = {
         slotIndex,
@@ -1139,16 +1218,21 @@ wss.on('connection', (ws) => {
         guessTitle: msg.guessTitle !== undefined ? String(msg.guessTitle).slice(0, 80) : existing.guessTitle || '',
         guessYear: msg.guessYear !== undefined ? String(msg.guessYear).replace(/\D/g, '').slice(0, 4) : existing.guessYear || '',
         confident: msg.confident !== undefined ? Boolean(msg.confident) && player.tokens >= 1 : Boolean(existing.confident),
-        locked: msg.lock ? true : Boolean(existing.locked)
+        locked: msg.lock && slotIndex !== null ? true : Boolean(existing.locked)
       };
 
-      broadcastRoom(room);
+      // Avoid full-room re-render spam on silent text typing
+      if (!msg.silent) {
+        broadcastRoom(room);
+      }
 
-      // Auto-reveal if every connected player has locked in!
-      const connectedIds = [...room.players.values()].filter((p) => p.connected).map((p) => p.id);
-      const allLocked = connectedIds.length > 0 && connectedIds.every((id) => room.submissions[id]?.locked);
-      if (allLocked) {
-        revealRound(room);
+      // Auto-reveal if every connected player has clicked ready!
+      if (msg.lock) {
+        const connectedIds = [...room.players.values()].filter((p) => p.connected).map((p) => p.id);
+        const allLocked = connectedIds.length > 0 && connectedIds.every((id) => room.submissions[id]?.locked);
+        if (allLocked) {
+          revealRound(room);
+        }
       }
       return;
     }
@@ -1166,7 +1250,9 @@ wss.on('connection', (ws) => {
         openClassicChallengeWindow(room);
         return;
       }
-      broadcastRoom(room);
+      if (!msg.silent) {
+        broadcastRoom(room);
+      }
       return;
     }
 
@@ -1182,10 +1268,11 @@ wss.on('connection', (ws) => {
       return;
     }
 
-    // Classic mode: spend 3 tokens to buy a free card onto timeline!
+    // Spend 3 tokens to buy a free card (+100 pont) onto timeline!
     if (type === 'buy_card_token' && player.tokens >= 3 && (room.phase === 'playing' || room.phase === 'reveal')) {
       if (room.deckPool.length === 0) return;
       player.tokens -= 3;
+      player.points = (player.points || 0) + 100;
       const bonusCard = pickInitialCard(room.deckPool);
       player.timeline = insertCardSorted(player.timeline, bonusCard);
       broadcastEvent(room, {
@@ -1195,7 +1282,14 @@ wss.on('connection', (ws) => {
       const target = Number(room.settings.targetCards) || 8;
       if (player.timeline.length >= target) {
         room.phase = 'gameover';
-        room.winners = [{ id: player.id, name: player.name, avatar: player.avatar, cardCount: player.timeline.length, tokens: player.tokens }];
+        room.winners = getOrderedPlayers(room).slice(0, 3).map((p) => ({
+          id: p.id,
+          name: p.name,
+          avatar: p.avatar,
+          cardCount: p.timeline.length,
+          points: p.points || 0,
+          tokens: p.tokens
+        }));
       }
       broadcastRoom(room);
       return;
