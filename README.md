@@ -1,6 +1,15 @@
 # SLÁGERIDŐ · Szilveszter 2026
 
-Hitster-típusú, valós idejű, többszereplős zenei idővonal játék telefonra — korlátlan játékosszámmal, QR-kódos csatlakozással és 200 ellenőrzött magyar + nemzetközi slágerrel (1961–2025).
+Hitster-típusú, valós idejű, többszereplős zenei idővonal játék telefonra — korlátlan játékosszámmal, QR-kódos csatlakozással és **379 ellenőrzött magyar, nemzetközi és elektronikus slágerrel** (1961–2025).
+
+## Paklik
+
+- **🥂 Szilveszteri Mix** (379 dal)
+- **⚡ Elektronikus & Rave** (164 dal: house, techno, trance, DnB, eurodance, klubhimnuszok)
+- **🇭🇺 Magyar Slágerek** (112 dal)
+- **🌍 Világslágerek** (267 dal)
+- **🪩 80-as, 90-es & 2000-es** (169 dal)
+- **🎸 Rock & Alternatív** (86 dal)
 
 ## Ingyenes indítás 1 kattintással (bankkártya nélkül!)
 
