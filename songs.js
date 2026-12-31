@@ -1,0 +1,277 @@
+// Curated song catalog for SLÁGERIDŐ — Szilveszter 2026
+// All years represent the TRUE original release year (not remaster/compilation dates).
+// Tags:
+//   hu    = Magyar slágerek és klasszikusok
+//   intl  = Nemzetközi világslágerek
+//   retro = 80-as, 90-es és 2000-es évek bulihimnuszai
+//   rock  = Rock & pop-rock himnuszok
+
+const DECKS = [
+  {
+    id: 'mix',
+    name: 'Szilveszteri Mix',
+    emoji: '🥂',
+    description: 'Magyar és nemzetközi top bulislágerek egyben (1960–2026)'
+  },
+  {
+    id: 'hu',
+    name: 'Magyar Slágerek',
+    emoji: '🇭🇺',
+    description: 'Örökzöld hazai legendáktól napjaink legnagyobb kedvenceiig'
+  },
+  {
+    id: 'intl',
+    name: 'Világslágerek',
+    emoji: '🌍',
+    description: 'Ikonikus nemzetközi pop, dance és party himnuszok'
+  },
+  {
+    id: 'retro',
+    name: '90-es & 2000-es Buli',
+    emoji: '🪩',
+    description: 'Nosztalgia házibuli slágerek, amikre mindenki tudja a szöveget'
+  },
+  {
+    id: 'rock',
+    name: 'Rock Himnuszok',
+    emoji: '🎸',
+    description: 'Gitáros klasszikusok itthonról és külföldről'
+  }
+];
+
+const RAW_SONGS = [
+  // =========================================================================
+  // MAGYAR SLÁGEREK (1966 – 2025)
+  // =========================================================================
+  { artist: 'Illés', title: 'Az utcán', year: 1966, tags: ['hu', 'rock'] },
+  { artist: 'Omega', title: 'Gyöngyhajú lány', year: 1969, tags: ['hu', 'rock'] },
+  { artist: 'Illés', title: 'Amikor én még kissrác voltam', year: 1969, tags: ['hu', 'rock'] },
+  { artist: 'Bergendy', title: 'Iskolatáska', year: 1971, tags: ['hu'] },
+  { artist: 'Kovács Kati', title: 'Most kéne abbahagyni', year: 1971, tags: ['hu'] },
+  { artist: 'LGT', title: 'Ringasd el magad', year: 1972, tags: ['hu', 'rock'] },
+  { artist: 'LGT', title: 'Ő még csak most tizennégy', year: 1973, tags: ['hu', 'rock'] },
+  { artist: 'Máté Péter', title: 'Azért vannak a jóbarátok', year: 1974, tags: ['hu'] },
+  { artist: 'Piramis', title: 'Ha volna két életem', year: 1977, tags: ['hu', 'rock'] },
+  { artist: 'Neoton Família', title: 'Santa Maria', year: 1979, tags: ['hu'] },
+  { artist: 'Hungária', title: 'Csókkirály', year: 1980, tags: ['hu', 'retro'] },
+  { artist: 'Locomotiv GT', title: 'Nem adom fel', year: 1980, tags: ['hu', 'rock'] },
+  { artist: 'Edda Művek', title: 'Kölyköd voltam', year: 1981, tags: ['hu', 'rock'] },
+  { artist: 'Neoton Família', title: 'Kétszázhúsz felett', year: 1981, tags: ['hu', 'retro'] },
+  { artist: 'Hungária', title: 'Hotel Menthol', year: 1981, tags: ['hu', 'retro'] },
+  { artist: 'Edda Művek', title: 'A kör', year: 1985, tags: ['hu', 'rock'] },
+  { artist: 'Neoton Família', title: 'Holnap hajnalig', year: 1984, tags: ['hu', 'retro'] },
+  { artist: 'Első Emelet', title: 'Állj vagy lövök', year: 1986, tags: ['hu', 'retro'] },
+  { artist: 'Bikini', title: 'Adj helyet magad mellett', year: 1987, tags: ['hu', 'rock', 'retro'] },
+  { artist: 'Beatrice', title: 'Azok a boldog szép napok', year: 1988, tags: ['hu', 'rock', 'retro'] },
+  { artist: 'Dolly Roll', title: 'Vakáció', year: 1983, tags: ['hu', 'retro'] },
+  { artist: 'Cseh Tamás', title: 'Budapest', year: 1977, tags: ['hu'] },
+  { artist: 'R-GO', title: 'Ballag a katona', year: 1983, tags: ['hu', 'retro'] },
+  { artist: 'Bonanza Banzai', title: 'Induljon a banzáj', year: 1989, tags: ['hu', 'retro'] },
+  { artist: 'Bikini', title: 'Közeli helyeken', year: 1988, tags: ['hu', 'rock', 'retro'] },
+  { artist: 'Republic', title: '67-es út', year: 1994, tags: ['hu', 'rock', 'retro'] },
+  { artist: 'Republic', title: 'Szállj el kismadár', year: 1995, tags: ['hu', 'rock', 'retro'] },
+  { artist: 'Republic', title: 'Repül a bálna', year: 1990, tags: ['hu', 'rock', 'retro'] },
+  { artist: 'Kispál és a Borz', title: 'Ha az életben', year: 1994, tags: ['hu', 'rock', 'retro'] },
+  { artist: 'Kispál és a Borz', title: 'Csillag vagy fecske', year: 1996, tags: ['hu', 'rock', 'retro'] },
+  { artist: 'Ákos', title: 'Ilyenek voltunk', year: 1998, tags: ['hu', 'rock', 'retro'] },
+  { artist: 'Ámokfutók', title: 'Szomorú szamuráj', year: 1996, tags: ['hu', 'retro'] },
+  { artist: 'Kozmix', title: 'Kis világ', year: 1998, tags: ['hu', 'retro'] },
+  { artist: 'TNT', title: 'Titkos üzenet', year: 1998, tags: ['hu', 'retro'] },
+  { artist: 'Ganxsta Zolee és a Kartel', title: 'Boom a fejbe', year: 1997, tags: ['hu', 'retro'] },
+  { artist: 'Sub Bass Monster', title: 'Négy ütem', year: 1999, tags: ['hu', 'retro'] },
+  { artist: 'Tankcsapda', title: 'Mennyország Tourist', year: 1999, tags: ['hu', 'rock', 'retro'] },
+  { artist: 'Tankcsapda', title: 'Ez az a ház', year: 2001, tags: ['hu', 'rock', 'retro'] },
+  { artist: 'Groovehouse', title: 'Hajnal', year: 2001, tags: ['hu', 'retro'] },
+  { artist: 'Zséda', title: 'Motel', year: 2002, tags: ['hu', 'retro'] },
+  { artist: 'Hooligans', title: 'Királylány', year: 2003, tags: ['hu', 'rock', 'retro'] },
+  { artist: 'Quimby', title: 'Most múlik pontosan', year: 2005, tags: ['hu', 'rock'] },
+  { artist: 'Caramel', title: 'Szállok a dallal', year: 2005, tags: ['hu', 'retro'] },
+  { artist: 'NOx', title: 'Forogj világ', year: 2005, tags: ['hu', 'retro'] },
+  { artist: '30Y', title: 'Bogozd ki', year: 2007, tags: ['hu', 'rock'] },
+  { artist: 'Rúzsa Magdi', title: 'Aprócska blues', year: 2007, tags: ['hu'] },
+  { artist: 'Bëlga', title: 'Az a baj', year: 2005, tags: ['hu'] },
+  { artist: 'Kiscsillag', title: 'Ha én lennék', year: 2009, tags: ['hu', 'rock'] },
+  { artist: 'Supernem', title: 'Hova megy ki', year: 2008, tags: ['hu', 'rock'] },
+  { artist: 'Tankcsapda', title: 'Egyszerű dal', year: 2003, tags: ['hu', 'rock'] },
+  { artist: 'Kowalsky meg a Vega', title: 'Amilyen hülye vagy', year: 2014, tags: ['hu', 'rock'] },
+  { artist: 'ByeAlex', title: 'Kedvesem', year: 2013, tags: ['hu'] },
+  { artist: 'Punnany Massif', title: 'Élvezd', year: 2011, tags: ['hu'] },
+  { artist: 'Majka', title: 'Belehalok', year: 2012, tags: ['hu'] },
+  { artist: 'Rúzsa Magdi', title: 'Gábriel', year: 2011, tags: ['hu'] },
+  { artist: 'Halott Pénz', title: 'Valami van a levegőben', year: 2014, tags: ['hu'] },
+  { artist: 'Wellhello', title: 'Rakpart', year: 2014, tags: ['hu'] },
+  { artist: 'Wellhello', title: 'Apuveddmeg', year: 2014, tags: ['hu'] },
+  { artist: 'Halott Pénz', title: 'Darabokra törted a szívem', year: 2015, tags: ['hu'] },
+  { artist: 'Wellhello', title: 'Emlékszem, Sopronban', year: 2015, tags: ['hu'] },
+  { artist: 'Majka', title: 'Mindenki táncol', year: 2017, tags: ['hu'] },
+  { artist: 'Follow The Flow', title: 'Nem tudja senki', year: 2018, tags: ['hu'] },
+  { artist: 'Follow The Flow', title: 'Maradok távol', year: 2018, tags: ['hu'] },
+  { artist: 'Bagossy Brothers Company', title: 'Olyan Ő', year: 2018, tags: ['hu', 'rock'] },
+  { artist: 'Bagossy Brothers Company', title: 'Visszajövök', year: 2019, tags: ['hu', 'rock'] },
+  { artist: 'Carson Coma', title: 'Pók', year: 2020, tags: ['hu', 'rock'] },
+  { artist: 'Dzsúdló', title: 'Unom', year: 2020, tags: ['hu'] },
+  { artist: 'Valmar', title: 'Úristen', year: 2022, tags: ['hu'] },
+  { artist: 'Azahriah', title: 'Mind1', year: 2021, tags: ['hu'] },
+  { artist: 'Azahriah', title: 'four moods', year: 2022, tags: ['hu'] },
+  { artist: 'Azahriah', title: 'introvertált dal', year: 2023, tags: ['hu'] },
+  { artist: 'Azahriah', title: '3korty', year: 2023, tags: ['hu'] },
+  { artist: 'Azahriah', title: 'rampapapam', year: 2023, tags: ['hu'] },
+  { artist: 'Desh', title: 'Kukásautó', year: 2023, tags: ['hu'] },
+  { artist: 'Pogány Induló', title: 'Úgy hiszem', year: 2024, tags: ['hu'] },
+  { artist: 'Krúbi', title: 'Nehézlábérzés', year: 2018, tags: ['hu'] },
+  { artist: 'Beton.Hofi', title: 'Bagira', year: 2022, tags: ['hu'] },
+  { artist: 'Manuel', title: 'Messziről jöttem', year: 2019, tags: ['hu'] },
+  { artist: 'Majka', title: 'Csurran, cseppen', year: 2025, tags: ['hu'] },
+
+  // =========================================================================
+  // NEMZETKÖZI VILÁGSLÁGEREK (1960 – 2025)
+  // =========================================================================
+  { artist: 'Elvis Presley', title: 'Can\'t Help Falling in Love', year: 1961, tags: ['intl'] },
+  { artist: 'Ben E. King', title: 'Stand by Me', year: 1961, tags: ['intl'] },
+  { artist: 'The Beatles', title: 'I Want to Hold Your Hand', year: 1963, tags: ['intl', 'rock'] },
+  { artist: 'The Rolling Stones', title: '(I Can\'t Get No) Satisfaction', year: 1965, tags: ['intl', 'rock'] },
+  { artist: 'Aretha Franklin', title: 'Respect', year: 1967, tags: ['intl'] },
+  { artist: 'The Beatles', title: 'Hey Jude', year: 1968, tags: ['intl', 'rock'] },
+  { artist: 'Marvin Gaye', title: 'Ain\'t No Mountain High Enough', year: 1967, tags: ['intl'] },
+  { artist: 'Jackson 5', title: 'I Want You Back', year: 1969, tags: ['intl'] },
+  { artist: 'John Lennon', title: 'Imagine', year: 1971, tags: ['intl'] },
+  { artist: 'Stevie Wonder', title: 'Superstition', year: 1972, tags: ['intl'] },
+  { artist: 'ABBA', title: 'Waterloo', year: 1974, tags: ['intl'] },
+  { artist: 'Queen', title: 'Bohemian Rhapsody', year: 1975, tags: ['intl', 'rock'] },
+  { artist: 'ABBA', title: 'Dancing Queen', year: 1976, tags: ['intl'] },
+  { artist: 'Eagles', title: 'Hotel California', year: 1976, tags: ['intl', 'rock'] },
+  { artist: 'Bee Gees', title: 'Stayin\' Alive', year: 1977, tags: ['intl'] },
+  { artist: 'Queen', title: 'Don\'t Stop Me Now', year: 1978, tags: ['intl', 'rock'] },
+  { artist: 'Village People', title: 'YMCA', year: 1978, tags: ['intl'] },
+  { artist: 'Earth, Wind & Fire', title: 'September', year: 1978, tags: ['intl'] },
+  { artist: 'Gloria Gaynor', title: 'I Will Survive', year: 1978, tags: ['intl'] },
+  { artist: 'Pink Floyd', title: 'Another Brick in the Wall', year: 1979, tags: ['intl', 'rock'] },
+  { artist: 'AC/DC', title: 'Highway to Hell', year: 1979, tags: ['intl', 'rock'] },
+  { artist: 'Queen', title: 'Another One Bites the Dust', year: 1980, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Journey', title: 'Don\'t Stop Believin\'', year: 1981, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Survivor', title: 'Eye of the Tiger', year: 1982, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Michael Jackson', title: 'Billie Jean', year: 1982, tags: ['intl', 'retro'] },
+  { artist: 'Toto', title: 'Africa', year: 1982, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Cyndi Lauper', title: 'Girls Just Want to Have Fun', year: 1983, tags: ['intl', 'retro'] },
+  { artist: 'Michael Jackson', title: 'Thriller', year: 1983, tags: ['intl', 'retro'] },
+  { artist: 'Wham!', title: 'Wake Me Up Before You Go-Go', year: 1984, tags: ['intl', 'retro'] },
+  { artist: 'a-ha', title: 'Take On Me', year: 1985, tags: ['intl', 'retro'] },
+  { artist: 'Bon Jovi', title: 'Livin\' on a Prayer', year: 1986, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Europe', title: 'The Final Countdown', year: 1986, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Whitney Houston', title: 'I Wanna Dance with Somebody', year: 1987, tags: ['intl', 'retro'] },
+  { artist: 'Rick Astley', title: 'Never Gonna Give You Up', year: 1987, tags: ['intl', 'retro'] },
+  { artist: 'Guns N\' Roses', title: 'Sweet Child O\' Mine', year: 1987, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Madonna', title: 'Like a Prayer', year: 1989, tags: ['intl', 'retro'] },
+  { artist: 'Roxette', title: 'The Look', year: 1989, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Vanilla Ice', title: 'Ice Ice Baby', year: 1990, tags: ['intl', 'retro'] },
+  { artist: 'Nirvana', title: 'Smells Like Teen Spirit', year: 1991, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Metallica', title: 'Enter Sandman', year: 1991, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Whitney Houston', title: 'I Will Always Love You', year: 1992, tags: ['intl', 'retro'] },
+  { artist: 'Snap!', title: 'Rhythm Is a Dancer', year: 1992, tags: ['intl', 'retro'] },
+  { artist: 'Haddaway', title: 'What Is Love', year: 1993, tags: ['intl', 'retro'] },
+  { artist: 'Ace of Base', title: 'All That She Wants', year: 1992, tags: ['intl', 'retro'] },
+  { artist: 'Green Day', title: 'Basket Case', year: 1994, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Oasis', title: 'Wonderwall', year: 1995, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Coolio', title: 'Gangsta\'s Paradise', year: 1995, tags: ['intl', 'retro'] },
+  { artist: 'Spice Girls', title: 'Wannabe', year: 1996, tags: ['intl', 'retro'] },
+  { artist: 'Gala', title: 'Freed from Desire', year: 1996, tags: ['intl', 'retro'] },
+  { artist: 'Los del Río', title: 'Macarena', year: 1995, tags: ['intl', 'retro'] },
+  { artist: 'Celine Dion', title: 'My Heart Will Go On', year: 1997, tags: ['intl', 'retro'] },
+  { artist: 'Backstreet Boys', title: 'Everybody', year: 1997, tags: ['intl', 'retro'] },
+  { artist: 'Britney Spears', title: 'Baby One More Time', year: 1998, tags: ['intl', 'retro'] },
+  { artist: 'Cher', title: 'Believe', year: 1998, tags: ['intl', 'retro'] },
+  { artist: 'Eiffel 65', title: 'Blue (Da Ba Dee)', year: 1999, tags: ['intl', 'retro'] },
+  { artist: 'Lou Bega', title: 'Mambo No. 5', year: 1999, tags: ['intl', 'retro'] },
+  { artist: 'Red Hot Chili Peppers', title: 'Californication', year: 1999, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Darude', title: 'Sandstorm', year: 1999, tags: ['intl', 'retro'] },
+  { artist: 'Bon Jovi', title: 'It\'s My Life', year: 2000, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Eminem', title: 'The Real Slim Shady', year: 2000, tags: ['intl', 'retro'] },
+  { artist: 'Linkin Park', title: 'In the End', year: 2000, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Shakira', title: 'Whenever, Wherever', year: 2001, tags: ['intl', 'retro'] },
+  { artist: 'Eminem', title: 'Lose Yourself', year: 2002, tags: ['intl', 'retro'] },
+  { artist: 'Avril Lavigne', title: 'Complicated', year: 2002, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'OutKast', title: 'Hey Ya!', year: 2003, tags: ['intl', 'retro'] },
+  { artist: 'Beyoncé', title: 'Crazy in Love', year: 2003, tags: ['intl', 'retro'] },
+  { artist: 'The White Stripes', title: 'Seven Nation Army', year: 2003, tags: ['intl', 'rock', 'retro'] },
+  { artist: '50 Cent', title: 'In da Club', year: 2003, tags: ['intl', 'retro'] },
+  { artist: 'Usher', title: 'Yeah!', year: 2004, tags: ['intl', 'retro'] },
+  { artist: 'The Killers', title: 'Mr. Brightside', year: 2004, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Madonna', title: 'Hung Up', year: 2005, tags: ['intl', 'retro'] },
+  { artist: 'Shakira', title: 'Hips Don\'t Lie', year: 2006, tags: ['intl', 'retro'] },
+  { artist: 'Amy Winehouse', title: 'Rehab', year: 2006, tags: ['intl', 'retro'] },
+  { artist: 'Justin Timberlake', title: 'SexyBack', year: 2006, tags: ['intl', 'retro'] },
+  { artist: 'Rihanna', title: 'Umbrella', year: 2007, tags: ['intl', 'retro'] },
+  { artist: 'Katy Perry', title: 'I Kissed a Girl', year: 2008, tags: ['intl', 'retro'] },
+  { artist: 'Lady Gaga', title: 'Poker Face', year: 2008, tags: ['intl', 'retro'] },
+  { artist: 'Coldplay', title: 'Viva la Vida', year: 2008, tags: ['intl', 'rock', 'retro'] },
+  { artist: 'Black Eyed Peas', title: 'I Gotta Feeling', year: 2009, tags: ['intl', 'retro'] },
+  { artist: 'David Guetta', title: 'Sexy Bitch', year: 2009, tags: ['intl', 'retro'] },
+  { artist: 'Lady Gaga', title: 'Bad Romance', year: 2009, tags: ['intl', 'retro'] },
+  { artist: 'Pitbull', title: 'Give Me Everything', year: 2011, tags: ['intl'] },
+  { artist: 'Adele', title: 'Rolling in the Deep', year: 2010, tags: ['intl'] },
+  { artist: 'Gotye', title: 'Somebody That I Used to Know', year: 2011, tags: ['intl'] },
+  { artist: 'Avicii', title: 'Levels', year: 2011, tags: ['intl'] },
+  { artist: 'LMFAO', title: 'Party Rock Anthem', year: 2011, tags: ['intl'] },
+  { artist: 'PSY', title: 'Gangnam Style', year: 2012, tags: ['intl'] },
+  { artist: 'Macklemore & Ryan Lewis', title: 'Thrift Shop', year: 2012, tags: ['intl'] },
+  { artist: 'Daft Punk', title: 'Get Lucky', year: 2013, tags: ['intl'] },
+  { artist: 'Pharrell Williams', title: 'Happy', year: 2013, tags: ['intl'] },
+  { artist: 'Avicii', title: 'Wake Me Up', year: 2013, tags: ['intl'] },
+  { artist: 'Stromae', title: 'Papaoutai', year: 2013, tags: ['intl'] },
+  { artist: 'Mark Ronson', title: 'Uptown Funk', year: 2014, tags: ['intl'] },
+  { artist: 'Sia', title: 'Chandelier', year: 2014, tags: ['intl'] },
+  { artist: 'Taylor Swift', title: 'Shake It Off', year: 2014, tags: ['intl'] },
+  { artist: 'Justin Bieber', title: 'Sorry', year: 2015, tags: ['intl'] },
+  { artist: 'Drake', title: 'One Dance', year: 2016, tags: ['intl'] },
+  { artist: 'The Chainsmokers', title: 'Closer', year: 2016, tags: ['intl'] },
+  { artist: 'Ed Sheeran', title: 'Shape of You', year: 2017, tags: ['intl'] },
+  { artist: 'Luis Fonsi', title: 'Despacito', year: 2017, tags: ['intl'] },
+  { artist: 'Imagine Dragons', title: 'Believer', year: 2017, tags: ['intl', 'rock'] },
+  { artist: 'Dua Lipa', title: 'New Rules', year: 2017, tags: ['intl'] },
+  { artist: 'Lady Gaga', title: 'Shallow', year: 2018, tags: ['intl'] },
+  { artist: 'Billie Eilish', title: 'bad guy', year: 2019, tags: ['intl'] },
+  { artist: 'Tones and I', title: 'Dance Monkey', year: 2019, tags: ['intl'] },
+  { artist: 'The Weeknd', title: 'Blinding Lights', year: 2019, tags: ['intl'] },
+  { artist: 'Dua Lipa', title: 'Don\'t Start Now', year: 2019, tags: ['intl'] },
+  { artist: 'Harry Styles', title: 'Watermelon Sugar', year: 2020, tags: ['intl'] },
+  { artist: 'Dua Lipa', title: 'Levitating', year: 2020, tags: ['intl'] },
+  { artist: 'Måneskin', title: 'Beggin\'', year: 2021, tags: ['intl', 'rock'] },
+  { artist: 'Olivia Rodrigo', title: 'drivers license', year: 2021, tags: ['intl'] },
+  { artist: 'Harry Styles', title: 'As It Was', year: 2022, tags: ['intl'] },
+  { artist: 'Miley Cyrus', title: 'Flowers', year: 2023, tags: ['intl'] },
+  { artist: 'Taylor Swift', title: 'Cruel Summer', year: 2019, tags: ['intl'] },
+  { artist: 'Sabrina Carpenter', title: 'Espresso', year: 2024, tags: ['intl'] },
+  { artist: 'Chappell Roan', title: 'Good Luck, Babe!', year: 2024, tags: ['intl'] },
+  { artist: 'ROSÉ', title: 'APT.', year: 2024, tags: ['intl'] },
+  { artist: 'Lady Gaga & Bruno Mars', title: 'Die With A Smile', year: 2024, tags: ['intl'] },
+  { artist: 'Billie Eilish', title: 'BIRDS OF A FEATHER', year: 2024, tags: ['intl'] },
+  { artist: 'Kendrick Lamar', title: 'Not Like Us', year: 2024, tags: ['intl'] },
+  { artist: 'Alex Warren', title: 'Ordinary', year: 2025, tags: ['intl'] }
+];
+
+const SONGS = RAW_SONGS.map((s, idx) => ({
+  id: `s_${idx + 1}`,
+  artist: s.artist,
+  title: s.title,
+  year: s.year,
+  tags: s.tags
+}));
+
+function getSongsForDecks(deckIds) {
+  const selected = Array.isArray(deckIds) && deckIds.length > 0 ? deckIds : ['mix'];
+  if (selected.includes('mix')) {
+    return [...SONGS];
+  }
+  const set = new Set(selected);
+  const filtered = SONGS.filter((s) => s.tags.some((t) => set.has(t)));
+  return filtered.length >= 10 ? filtered : [...SONGS];
+}
+
+function getDeckSummaries() {
+  return DECKS.map((d) => ({
+    ...d,
+    count: d.id === 'mix' ? SONGS.length : SONGS.filter((s) => s.tags.includes(d.id)).length
+  }));
+}
+
+module.exports = { DECKS, SONGS, getSongsForDecks, getDeckSummaries };

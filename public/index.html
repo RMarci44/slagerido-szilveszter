@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#14110e" />
+  <meta name="description" content="Szilveszteri többszereplős zenei idővonal játék telefonra — hallgasd a slágert, tedd a helyes évhez, és nyerd meg az estét!" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23181410' stroke='%23e5b85b' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23e5b85b'/%3E%3Ctext x='32' y='37' text-anchor='middle' font-family='monospace' font-size='13' font-weight='800' fill='%23181410'%3E26%3C/text%3E%3C/svg%3E" />
+  <title>SLÁGERIDŐ · Szilveszter 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="reaction-layer" aria-hidden="true"></div>
+  <div id="toast-container" role="status" aria-live="polite"></div>
+
+  <!-- ============================ HOME VIEW ============================ -->
+  <main id="view-home" class="view active">
+    <div class="ambient-vinyl" aria-hidden="true"></div>
+    <div class="home-shell">
+      <header class="brand-header">
+        <div class="vinyl-mark" aria-hidden="true">
+          <div class="vinyl-mark-core">26</div>
+        </div>
+        <h1 class="brand-title">SLÁGERIDŐ</h1>
+        <p class="brand-sub">Szilveszteri zenei idővonal játék telefonra</p>
+      </header>
+
+      <section class="panel entry-panel" aria-label="Belépés a játékba">
+        <div class="segmented-tabs" role="tablist">
+          <button type="button" id="tab-join" class="tab-btn active" role="tab" aria-selected="true">Csatlakozás</button>
+          <button type="button" id="tab-create" class="tab-btn" role="tab" aria-selected="false">Új szoba</button>
+        </div>
+
+        <form id="entry-form" autocomplete="off">
+          <div id="room-code-field" class="field-group">
+            <label for="input-room-code">Szobakód</label>
+            <input
+              id="input-room-code"
+              type="text"
+              inputmode="text"
+              maxlength="4"
+              placeholder="pl. BULI"
+              autocapitalize="characters"
+              spellcheck="false"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="input-player-name">Neved</label>
+            <input
+              id="input-player-name"
+              type="text"
+              maxlength="20"
+              placeholder="Írd be a beceneved..."
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Válassz karaktert</span>
+            <div id="avatar-grid" class="avatar-grid" role="radiogroup" aria-label="Karakter választó"></div>
+          </div>
+
+          <button type="submit" id="entry-submit-btn" class="btn btn-primary btn-lg btn-block">
+            Belépés a szobába
+          </button>
+        </form>
+      </section>
+
+      <ol class="how-it-works" aria-label="Hogyan játszd">
+        <li><span class="step-num">1</span><span>Hallgasd meg a 30 mp-es slágert</span></li>
+        <li><span class="step-num">2</span><span>Tedd be a helyes helyre az idővonaladon</span></li>
+        <li><span class="step-num">3</span><span>Gyűjtsd össze elsőként a cél kártyaszámot</span></li>
+      </ol>
+    </div>
+  </main>
+
+  <!-- ============================ LOBBY VIEW ============================ -->
+  <section id="view-lobby" class="view">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="mini-disc" aria-hidden="true"></span>
+        <span class="topbar-title">SLÁGERIDŐ</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btn-leave-room" class="btn btn-ghost btn-sm">Kilépés</button>
+      </div>
+    </header>
+
+    <div class="lobby-shell">
+      <div class="panel invite-panel">
+        <div class="invite-info">
+          <span class="section-eyebrow">Szobakód</span>
+          <div class="room-code-row">
+            <strong id="lobby-room-code" class="room-code-display">----</strong>
+            <button type="button" id="btn-copy-link" class="btn btn-secondary btn-sm">Link másolása</button>
+            <button type="button" id="btn-open-qr" class="btn btn-ghost btn-sm">Nagy QR</button>
+          </div>
+          <p class="invite-hint">Olvassátok be telefonnal a QR-kódot, vagy lépjetek be a kóddal. Korlátlan számú játékos csatlakozhat!</p>
+        </div>
+        <button type="button" id="lobby-qr-wrap" class="qr-card" aria-label="QR kód nagyítása">
+          <img id="lobby-qr-img" alt="Csatlakozási QR-kód" />
+        </button>
+      </div>
+
+      <div class="lobby-grid">
+        <div class="panel players-panel">
+          <div class="panel-head">
+            <h2>Játékosok</h2>
+            <span id="lobby-player-count" class="count-chip">0 fő</span>
+          </div>
+          <ul id="lobby-player-list" class="player-list"></ul>
+        </div>
+
+        <div class="panel settings-panel">
+          <div class="panel-head">
+            <h2>Játékbeállítások</h2>
+            <span id="settings-role-hint" class="muted-small">Csak a játékvezető módosíthatja</span>
+          </div>
+
+          <div class="setting-block">
+            <span class="setting-label">Játékmód</span>
+            <div class="choice-grid two-col" id="setting-mode-group">
+              <button type="button" class="choice-card active" data-mode="simultaneous">
+                <strong>⚡ Szimultán Buli</strong>
+                <span>Mindenki egyszerre tippel. Ideális 4+ főre!</span>
+              </button>
+              <button type="button" class="choice-card" data-mode="classic">
+                <strong>🎲 Klasszikus Körös</strong>
+                <span>Egymás után, HITSTER lopással és zsetonokkal</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <span class="setting-label">Zenei csomagok</span>
+            <div id="setting-decks-list" class="deck-list"></div>
+          </div>
+
+          <div class="setting-row-two">
+            <div class="setting-block">
+              <span class="setting-label">Győzelmi cél</span>
+              <div class="pill-group" id="setting-target-group">
+                <button type="button" class="pill-btn" data-target="6">6</button>
+                <button type="button" class="pill-btn active" data-target="8">8</button>
+                <button type="button" class="pill-btn" data-target="10">10</button>
+                <button type="button" class="pill-btn" data-target="12">12</button>
+              </div>
+            </div>
+            <div class="setting-block" id="setting-duration-wrap">
+              <span class="setting-label">Köridő (mp)</span>
+              <div class="pill-group" id="setting-duration-group">
+                <button type="button" class="pill-btn" data-duration="30">30</button>
+                <button type="button" class="pill-btn active" data-duration="45">45</button>
+                <button type="button" class="pill-btn" data-duration="60">60</button>
+                <button type="button" class="pill-btn" data-duration="90">90</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-block">
+            <span class="setting-label">Zenelejátszás</span>
+            <div class="choice-grid two-col" id="setting-speaker-group">
+              <button type="button" class="choice-card active" data-speaker="host">
+                <strong>🔊 Közös hangszóró</strong>
+                <span>A játékvezető eszközén szól</span>
+              </button>
+              <button type="button" class="choice-card" data-speaker="everyone">
+                <strong>📱 Mindenki telefonján</strong>
+                <span>Mindenkinél külön indul</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="custom-songs-section" class="setting-block host-only">
+            <span class="setting-label">Saját dal hozzáadása <span id="custom-song-count" class="muted-small"></span></span>
+            <div class="search-row">
+              <input id="custom-search-input" type="search" placeholder="Előadó vagy dal keresése..." />
+              <button type="button" id="btn-custom-search" class="btn btn-secondary btn-sm">Keresés</button>
+            </div>
+            <div id="custom-search-results" class="search-results"></div>
+            <ul id="custom-song-list" class="custom-song-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sticky-bottom-bar">
+      <button type="button" id="btn-start-game" class="btn btn-primary btn-lg btn-block host-only">
+        Játék indítása 🎉
+      </button>
+      <div id="lobby-wait-banner" class="wait-banner guest-only">
+        Várakozás a játékvezetőre, hogy elindítsa a bulit...
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ GAME VIEW ============================ -->
+  <section id="view-game" class="view">
+    <header class="topbar game-topbar">
+      <div class="topbar-left">
+        <span id="game-room-chip" class="room-chip">----</span>
+        <span id="game-round-label" class="round-chip">1. kör</span>
+        <span id="game-timer-pill" class="timer-pill hidden">45</span>
+      </div>
+      <div class="topbar-right">
+        <span id="game-my-score" class="stat-pill" title="Kártyáid">🃏 1/8</span>
+        <span id="game-my-tokens" class="stat-pill token-pill" title="Zsetonjaid">🪙 2</span>
+        <button type="button" id="btn-toggle-mute" class="icon-btn" title="Hangeffektek és zene" aria-label="Hang némítása">🔊</button>
+        <button type="button" id="btn-open-scores" class="icon-btn" title="Ranglista" aria-label="Ranglista megnyitása">🏆</button>
+      </div>
+    </header>
+
+    <div class="game-shell">
+      <!-- Loading Overlay Card -->
+      <div id="phase-loading" class="panel loading-panel hidden">
+        <div class="vinyl-spinner"></div>
+        <h2>Következő sláger betöltése...</h2>
+        <p class="muted-small">Készüljetek az időutazásra!</p>
+      </div>
+
+      <!-- Playing / Challenge Phase -->
+      <div id="phase-active" class="phase-container hidden">
+        <div id="classic-turn-banner" class="turn-banner hidden"></div>
+
+        <!-- Audio Turntable Hero -->
+        <section class="turntable-card" aria-label="Zenelejátszó">
+          <div class="turntable-stage">
+            <div id="vinyl-record" class="vinyl-record">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-sheen"></div>
+              <div class="vinyl-label">
+                <span class="label-year">?</span>
+                <span class="label-sub">SLÁGERIDŐ</span>
+              </div>
+            </div>
+            <div id="vinyl-tonearm" class="vinyl-tonearm" aria-hidden="true"></div>
+          </div>
+
+          <div class="player-controls-side">
+            <div id="eq-bars" class="eq-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <p id="audio-status-text" class="audio-status">Zenelejátszás készen áll</p>
+
+            <button type="button" id="btn-unlock-audio" class="btn btn-primary btn-sm hidden">
+              ▶ Hang engedélyezése és lejátszás
+            </button>
+
+            <button type="button" id="btn-listen-local" class="btn btn-ghost btn-xs hidden">
+              🎧 Hallgasd ezen a telefonon is
+            </button>
+
+            <div id="host-audio-controls" class="host-controls host-only">
+              <button type="button" id="btn-toggle-play" class="btn btn-secondary btn-sm">⏸ Szünet</button>
+              <button type="button" id="btn-replay-audio" class="btn btn-ghost btn-sm">↻ Újra</button>
+              <button type="button" id="btn-skip-song" class="btn btn-ghost btn-sm">⏭ Másik dal</button>
+              <button type="button" id="btn-reveal-now" class="btn btn-accent btn-sm">Felfedés</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Timeline Board -->
+        <section class="panel timeline-panel" aria-label="Idővonal">
+          <div class="timeline-head">
+            <div>
+              <h2 id="timeline-title">Saját idővonalad</h2>
+              <p id="timeline-hint" class="muted-small">Koppints egy „+ IDE” helyre a rejtélyes dal elhelyezéséhez</p>
+            </div>
+            <span id="placement-badge" class="placement-badge hidden"></span>
+          </div>
+
+          <div id="timeline-scroll" class="timeline-scroll">
+            <div id="timeline-track" class="timeline-track"></div>
+          </div>
+        </section>
+
+        <!-- Optional Bonus Guess Panel -->
+        <details id="bonus-drawer" class="panel bonus-drawer">
+          <summary>
+            <span>✨ Bónusz tippek zsetonért</span>
+            <span class="muted-small">pontos év: +2🪙 · előadó+cím: +1🪙</span>
+          </summary>
+          <div class="bonus-grid">
+            <div class="field-group compact">
+              <label for="guess-artist">Előadó</label>
+              <input id="guess-artist" type="text" placeholder="pl. Queen vagy Tankcsapda" />
+            </div>
+            <div class="field-group compact">
+              <label for="guess-title">Dal címe</label>
+              <input id="guess-title" type="text" placeholder="pl. Mennyország Tourist" />
+            </div>
+            <div class="field-group compact" id="guess-year-wrap">
+              <label for="guess-year">Pontos év (±0=+2🪙, ±1=+1🪙)</label>
+              <input id="guess-year" type="number" inputmode="numeric" min="1950" max="2026" placeholder="pl. 1999" />
+            </div>
+            <button type="button" id="btn-confident-toggle" class="confident-btn">
+              🔥 Biztos tipp (1🪙 tét → +2🪙 bónusz)
+            </button>
+          </div>
+        </details>
+
+        <!-- Live Lock-In Progress (Simultaneous) -->
+        <div id="locked-strip" class="locked-strip"></div>
+      </div>
+
+      <!-- Reveal Phase -->
+      <div id="phase-reveal" class="phase-container hidden">
+        <section class="panel reveal-hero">
+          <div id="reveal-verdict" class="reveal-verdict"></div>
+
+          <div class="reveal-card">
+            <div class="reveal-art-wrap">
+              <img id="reveal-art" alt="Album borító" />
+              <div id="reveal-year-badge" class="reveal-year-badge">----</div>
+            </div>
+            <div class="reveal-meta">
+              <h2 id="reveal-title" class="reveal-title">-</h2>
+              <p id="reveal-artist" class="reveal-artist">-</p>
+              <div class="reveal-links">
+                <a id="reveal-yt-link" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">YouTube ↗</a>
+                <a id="reveal-sp-link" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Spotify ↗</a>
+                <button type="button" id="btn-reveal-replay" class="btn btn-ghost btn-sm">↻ Újra hallgat</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="reveal-results-list" class="reveal-results-list"></div>
+        </section>
+
+        <!-- Player's Updated Timeline -->
+        <section class="panel timeline-panel">
+          <div class="timeline-head">
+            <h2>Frissített idővonalad</h2>
+            <span id="reveal-progress-text" class="count-chip">1/8</span>
+          </div>
+          <div class="timeline-scroll">
+            <div id="reveal-timeline-track" class="timeline-track readonly"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Game Over Podium -->
+      <div id="phase-gameover" class="phase-container hidden">
+        <section class="panel podium-panel">
+          <span class="section-eyebrow">Szilveszteri bajnok</span>
+          <h2 id="winner-headline" class="winner-headline">Boldog új évet!</h2>
+          <div id="podium-cards" class="podium-cards"></div>
+          <div class="final-standings-wrap">
+            <h3>Végeredmény</h3>
+            <ul id="final-standings-list" class="standings-list"></ul>
+          </div>
+          <div class="gameover-actions">
+            <button type="button" id="btn-back-lobby" class="btn btn-primary btn-lg host-only">
+              Új játék indítása 🥂
+            </button>
+            <p class="guest-only muted-small">Várakozás a játékvezetőre az új körhöz...</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Floating Quick Reactions -->
+    <div class="reaction-dock" aria-label="Gyors reakciók">
+      <button type="button" class="react-btn" data-emoji="🔥">🔥</button>
+      <button type="button" class="react-btn" data-emoji="😂">😂</button>
+      <button type="button" class="react-btn" data-emoji="😱">😱</button>
+      <button type="button" class="react-btn" data-emoji="🍻">🍻</button>
+      <button type="button" class="react-btn" data-emoji="🪩">🪩</button>
+      <button type="button" class="react-btn" data-emoji="🎉">🎉</button>
+    </div>
+
+    <!-- Sticky Action Bar -->
+    <div id="game-bottom-bar" class="sticky-bottom-bar hidden">
+      <div id="action-simultaneous" class="action-group hidden">
+        <button type="button" id="btn-lock-guess" class="btn btn-primary btn-lg btn-block" disabled>
+          Válassz helyet az idővonalon
+        </button>
+        <span id="sim-lock-status" class="action-sub"></span>
+      </div>
+
+      <div id="action-classic-active" class="action-group hidden">
+        <div class="classic-btn-row">
+          <button type="button" id="btn-classic-skip" class="btn btn-secondary btn-sm">⏭ 1🪙 Másik dal</button>
+          <button type="button" id="btn-buy-card" class="btn btn-ghost btn-sm">🛍️ 3🪙 +1 Kártya</button>
+        </div>
+        <button type="button" id="btn-classic-lock" class="btn btn-primary btn-lg btn-block" disabled>
+          Helyezés rögzítése
+        </button>
+      </div>
+
+      <div id="action-classic-challenge" class="action-group hidden">
+        <button type="button" id="btn-classic-steal" class="btn btn-accent btn-lg btn-block" disabled>
+          ⚡ HITSTER! Lopás (1🪙)
+        </button>
+      </div>
+
+      <div id="action-reveal-host" class="action-group hidden">
+        <button type="button" id="btn-next-round" class="btn btn-primary btn-lg btn-block">
+          Következő dal →
+        </button>
+      </div>
+
+      <div id="action-reveal-guest" class="action-group hidden">
+        <div class="wait-banner">Várakozás a következő dalra...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ MODALS ============================ -->
+  <div id="modal-qr" class="modal hidden" role="dialog" aria-modal="true" aria-label="Csatlakozási QR-kód">
+    <div class="modal-backdrop" data-close-modal="modal-qr"></div>
+    <div class="modal-card modal-center">
+      <button type="button" class="modal-close" data-close-modal="modal-qr" aria-label="Bezárás">✕</button>
+      <h3>Csatlakozz a szobához!</h3>
+      <div class="modal-qr-box">
+        <img id="modal-qr-img" alt="Nagy méretű csatlakozási QR-kód" />
+      </div>
+      <div id="modal-room-code" class="room-code-display modal-code">----</div>
+      <p id="modal-join-url" class="muted-small url-preview"></p>
+    </div>
+  </div>
+
+  <div id="modal-scores" class="modal hidden" role="dialog" aria-modal="true" aria-label="Ranglista">
+    <div class="modal-backdrop" data-close-modal="modal-scores"></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close-modal="modal-scores" aria-label="Bezárás">✕</button>
+      <h3>🏆 Élő ranglista</h3>
+      <ul id="modal-standings-list" class="standings-list"></ul>
+      <div class="modal-footer-actions">
+        <button type="button" id="btn-buy-card-modal" class="btn btn-secondary btn-sm">🛍️ 3 zsetonért +1 kártya</button>
+        <button type="button" id="btn-host-lobby-modal" class="btn btn-ghost btn-sm host-only">Vissza a lobbiba</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio-player" preload="auto" playsinline></audio>
+  <script src="/app.js"></script>
+</body>
+</html>
