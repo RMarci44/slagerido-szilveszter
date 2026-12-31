@@ -3,10 +3,11 @@
 // Tags:
 //   hu    = Magyar slágerek és klasszikusok
 //   intl  = Nemzetközi világslágerek
-//   edm   = Elektronikus, house, techno, trance, DnB & club himnuszok
-//   pop   = Pop slágerek, ikonikus rádiós és dance-pop himnuszok
-//   retro = 80-as, 90-es és 2000-es évek bulihimnuszai
-//   rock  = Rock & pop-rock himnuszok
+//   edm      = Elektronikus, house, techno, trance, DnB, eurodance & dance-pop
+//   pure_edm = Csak tiszta EDM, festival, house, techno, trance, DnB & bass (pop/retro nélkül)
+//   pop      = Pop slágerek, ikonikus rádiós és dance-pop himnuszok
+//   retro    = 80-as, 90-es és 2000-es évek bulihimnuszai
+//   rock     = Rock & pop-rock himnuszok
 
 const DECKS = [
   {
@@ -14,6 +15,12 @@ const DECKS = [
     name: 'Szilveszteri Mix',
     emoji: '🥂',
     description: 'Minden magyar, nemzetközi, pop, elektronikus, retro és rock sláger egyben (1961–2025)'
+  },
+  {
+    id: 'pure_edm',
+    name: 'Csak EDM',
+    emoji: '🎧',
+    description: 'Tiszta EDM: festival, big room, house, techno, trance, dubstep & DnB (pop nélkül!)'
   },
   {
     id: 'pop',
@@ -25,7 +32,7 @@ const DECKS = [
     id: 'edm',
     name: 'Elektronikus & Rave',
     emoji: '⚡',
-    description: 'House, techno, trance, DnB, eurodance és klubhimnuszok a 90-es évektől napjainkig'
+    description: 'Minden elektronikus, eurodance, dance-pop és klubhimnusz a 80-as évektől napjainkig'
   },
   {
     id: 'hu',
@@ -508,8 +515,70 @@ const RAW_SONGS = [
   { artist: 'Sabrina Carpenter', title: 'Please Please Please', year: 2024, tags: ['pop', 'intl'] },
   { artist: 'Chappell Roan', title: 'HOT TO GO!', year: 2023, tags: ['pop', 'intl'] },
   { artist: 'Király Viktor', title: 'Solo', year: 2009, tags: ['pop', 'hu'] },
-  { artist: 'Szandi', title: 'Szerelmes szívek', year: 1990, tags: ['pop', 'hu', 'retro'] }
+  { artist: 'Szandi', title: 'Szerelmes szívek', year: 1990, tags: ['pop', 'hu', 'retro'] },
+
+  // =========================================================================
+  // EXTRA CSAK EDM / FESTIVAL / TECHNO / TRANCE / DNB / HARDSTYLE (1998 – 2025)
+  // =========================================================================
+  { artist: 'Hardwell', title: 'Spaceman', year: 2012, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Afrojack', title: 'Take Over Control', year: 2010, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Showtek', title: 'Booyah', year: 2013, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'W&W', title: 'Bigfoot', year: 2014, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'R3HAB', title: 'Revolution', year: 2013, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Steve Aoki', title: 'Delirious (Boneless)', year: 2014, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'KSHMR', title: 'Burn', year: 2014, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Don Diablo', title: 'Cutting Shapes', year: 2016, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Tchami', title: 'Promesses', year: 2015, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Malaa', title: 'Notorious', year: 2016, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Martin Garrix', title: 'Tremor', year: 2014, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Martin Garrix', title: 'High On Life', year: 2018, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Alesso', title: 'Heroes (we could be)', year: 2014, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Porter Robinson', title: 'Language', year: 2012, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Madeon', title: 'Finale', year: 2012, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'ODESZA', title: 'Say My Name', year: 2014, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Illenium', title: 'Fractures', year: 2017, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Tim Berg', title: 'Seek Bromance', year: 2010, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Avicii', title: 'Waiting For Love', year: 2015, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Pendulum', title: 'Watercolour', year: 2010, tags: ['pure_edm', 'edm', 'intl', 'rock'] },
+  { artist: 'Netsky', title: 'Come Alive', year: 2012, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Sub Focus', title: 'Tidal Wave', year: 2012, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Camo & Krooked', title: 'Climax', year: 2010, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Vini Vici', title: 'The Tribe', year: 2015, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Infected Mushroom', title: 'Becoming Insane', year: 2007, tags: ['pure_edm', 'edm', 'intl', 'retro'] },
+  { artist: 'Paul van Dyk', title: 'For an Angel', year: 1998, tags: ['pure_edm', 'edm', 'intl', 'retro'] },
+  { artist: 'Armin van Buuren', title: 'Blah Blah Blah', year: 2018, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Amelie Lens', title: 'Follow', year: 2018, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Deborah De Luca', title: 'Dori Me', year: 2020, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Reinier Zonneveld', title: 'Fist On Acid', year: 2019, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Eli Brown', title: 'Be The One', year: 2023, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'James Hype', title: 'Ferrari', year: 2022, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Chris Lake', title: 'Turn off the Lights', year: 2018, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Marlon Hoffstadt', title: 'It\'s That Time', year: 2023, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Brutalismus 3000', title: 'Satan Was a Babyboomer', year: 2020, tags: ['pure_edm', 'edm', 'intl'] },
+  { artist: 'Brennan Heart', title: 'Imaginary', year: 2013, tags: ['pure_edm', 'edm', 'intl'] }
 ];
+
+// Pure EDM / Festival / House / Techno / Trance / DnB / Bass artists (NO pop/retro crossovers)
+const PURE_EDM_ARTISTS = new Set([
+  'the prodigy', 'the chemical brothers', 'fatboy slim', 'daft punk', 'stardust',
+  'alice deejay', 'atb', 'darude', 'robert miles', 'faithless', 'modjo', 'roger sanchez',
+  'tiësto', 'eric prydz', 'benny benassi', 'bob sinclar', 'fedde le grand', 'justice',
+  'pendulum', 'deadmau5', 'swedish house mafia', 'duck sauce', 'martin solveig', 'skrillex',
+  'nero', 'dj fresh', 'chase & status', 'avicii', 'tim berg', 'calvin harris', 'zedd', 'alesso',
+  'armin van buuren', 'martin garrix', 'disclosure', 'rudimental', 'dj snake', 'route 94',
+  'duke dumont', 'oliver heldens', 'lost frequencies', 'kygo', 'major lazer', 'alan walker',
+  'galantis', 'dimitri vegas & like mike', 'flume', 'marshmello', 'timmy trumpet', 'fisher',
+  'boris brejcha', 'meduza', 'rüfüs du sol', 'bicep', 'topic', 'joel corry', 'acraze',
+  'shouse', 'fred again..', 'lf system', 'eliza rose', 'peggy gou', 'dom dolla', 'mau p',
+  'adam port', 'sub focus', 'wilkinson', 'dimension', 'charlotte de witte', 'anyma',
+  'creeds', 'hugel', 'john summit', 'stadiumx', 'newik', 'willcox', 'brains',
+  'hardwell', 'afrojack', 'showtek', 'w&w', 'r3hab', 'steve aoki', 'kshmr', 'don diablo',
+  'tchami', 'malaa', 'porter robinson', 'madeon', 'odesza', 'illenium', 'netsky',
+  'camo & krooked', 'vini vici', 'infected mushroom', 'paul van dyk', 'amelie lens',
+  'deborah de luca', 'reinier zonneveld', 'eli brown', 'james hype', 'chris lake',
+  'marlon hoffstadt', 'brutalismus 3000', 'brennan heart', 'david guetta', 'scooter',
+  'gigi d\'agostino'
+]);
 
 // Artists whose catalog songs automatically belong in the Pop deck as well
 const POP_ARTISTS = new Set([
@@ -530,16 +599,21 @@ const POP_ARTISTS = new Set([
   'elvis presley', 'ben e. king', 'o-zone', 'cascada', 'tears for fears'
 ]);
 
-// Deduplicate by normalized artist + title and enrich pop tags
+// Deduplicate by normalized artist + title and enrich pop / pure_edm tags
 const _seen = new Set();
 const SONGS = [];
 for (const s of RAW_SONGS) {
-  const key = `${s.artist.toLowerCase().trim()}::${s.title.toLowerCase().trim()}`;
+  const artistNorm = s.artist.toLowerCase().trim();
+  const key = `${artistNorm}::${s.title.toLowerCase().trim()}`;
   if (_seen.has(key)) continue;
   _seen.add(key);
   const tags = new Set(s.tags);
-  if (POP_ARTISTS.has(s.artist.toLowerCase().trim())) {
+  if (POP_ARTISTS.has(artistNorm)) {
     tags.add('pop');
+  }
+  if (PURE_EDM_ARTISTS.has(artistNorm)) {
+    tags.add('pure_edm');
+    tags.add('edm');
   }
   SONGS.push({
     id: `s_${SONGS.length + 1}`,
