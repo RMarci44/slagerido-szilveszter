@@ -769,6 +769,7 @@
     els.phaseActive.classList.toggle('hidden', state.phase !== 'playing' && state.phase !== 'challenge');
     els.phaseReveal.classList.toggle('hidden', state.phase !== 'reveal');
     els.phaseGameover.classList.toggle('hidden', state.phase !== 'gameover');
+    document.body.classList.toggle('phase-gameover', state.phase === 'gameover');
 
     els.btnListenLocal.classList.toggle('hidden', state.settings.speakerMode === 'everyone' || host || listenLocallyOverride);
 
@@ -1002,14 +1003,14 @@
     if (lr.mode === 'simultaneous') {
       const mine = lr.results.find((r) => r.playerId === myPlayerId);
       if (!mine || !mine.placed) {
-        els.revealVerdict.textContent = mine && mine.pointsDelta > 0
-          ? `A helyes év: ${song.year} — idővonal nélkül, de +${mine.pointsDelta}p bónusz!`
+        els.revealVerdict.textContent = mine && mine.totalTokensDelta > 0
+          ? `A helyes év: ${song.year} — +${mine.totalTokensDelta}🪙 bónusz!`
           : `A helyes év: ${song.year} — ebben a körben nem tippeltél.`;
       } else if (mine.correct) {
-        els.revealVerdict.textContent = `✅ TELITALÁLAT! +${mine.pointsDelta} pont és ${song.year}-es kártya!${mine.autoSubmitted ? ' (automatikusan mentve)' : ''}`;
+        els.revealVerdict.textContent = `✅ TELITALÁLAT! A ${song.year}-es kártya bekerült az idővonaladra!${mine.autoSubmitted ? ' (auto)' : ''}`;
       } else {
-        els.revealVerdict.textContent = mine.pointsDelta > 0
-          ? `❌ Majdnem! ${song.year}-ben jelent meg — de +${mine.pointsDelta}p bónuszt szereztél!`
+        els.revealVerdict.textContent = mine.totalTokensDelta > 0
+          ? `❌ Majdnem! ${song.year}-ben jelent meg — de +${mine.totalTokensDelta}🪙 bónuszt kaptál!`
           : `❌ Majdnem! Ez a dal ${song.year}-ben jelent meg.`;
       }
 
@@ -1018,37 +1019,35 @@
         const row = document.createElement('div');
         row.className = `result-row${r.correct ? ' ok' : ''}`;
         const extras = [];
-        if (r.pointsDelta > 0) extras.push(`+${r.pointsDelta}p`);
         if (r.yearDiff === 0) extras.push('🎯 év');
         else if (r.yearDiff !== null && r.yearDiff <= 2) extras.push(`±${r.yearDiff}év`);
         if (r.artistOk && r.titleOk) extras.push('🎤🎵');
         else if (r.artistOk) extras.push('🎤');
         else if (r.titleOk) extras.push('🎵');
-        if (r.streak >= 2) extras.push(`🔥${r.streak}x`);
-        if (r.betDelta > 0) extras.push(`+${r.betDelta}🪙`);
-        if (r.betDelta < 0) extras.push(`${r.betDelta}🪙`);
+        if (r.streak >= 3 && r.streak % 3 === 0) extras.push(`🔥${r.streak}x`);
+        if (r.totalTokensDelta > 0) extras.push(`+${r.totalTokensDelta}🪙`);
+        if (r.totalTokensDelta < 0) extras.push(`${r.totalTokensDelta}🪙`);
         row.innerHTML = `
           <span>${escapeHtml(r.avatar)} <strong>${escapeHtml(r.name)}</strong> ${r.correct ? '✅' : r.placed ? '❌' : '—'}${r.autoSubmitted ? ' <span class="muted-small">(auto)</span>' : ''}</span>
           <span class="result-row-badges">
-            ${extras.length ? `<span>${extras.join(' · ')}</span>` : ''}
+            ${extras.length ? `<span>${extras.join(' ')}</span>` : ''}
             <span>🃏 ${r.cardCount}</span>
-            <span>⭐ ${r.points || 0}</span>
           </span>
         `;
         els.revealResultsList.appendChild(row);
       }
     } else {
       if (lr.activeCorrect) {
-        els.revealVerdict.textContent = `✅ ${lr.activeName} eltalálta! (${song.year}) +${lr.activePointsDelta || 100}p`;
+        els.revealVerdict.textContent = `✅ ${lr.activeName} eltalálta! (${song.year})`;
       } else if (lr.stolenBy) {
-        els.revealVerdict.textContent = `⚡ ${lr.stolenBy.avatar} ${lr.stolenBy.name} sikeresen ellopta a ${song.year}-es kártyát (+120p)!`;
+        els.revealVerdict.textContent = `⚡ ${lr.stolenBy.avatar} ${lr.stolenBy.name} sikeresen ellopta a ${song.year}-es kártyát!`;
       } else {
         els.revealVerdict.textContent = `❌ ${lr.activeName} mellétippelt! A helyes év: ${song.year}.`;
       }
 
       els.revealResultsList.innerHTML = '';
       if (lr.nameBonus) {
-        const label = lr.artistOk && lr.titleOk ? 'Előadó & cím +100p (+2🪙)' : 'Részleges cím/előadó +40p (+1🪙)';
+        const label = lr.artistOk && lr.titleOk ? 'Előadó & cím +2🪙' : 'Részleges cím/előadó +1🪙';
         const row = document.createElement('div');
         row.className = 'result-row ok';
         row.innerHTML = `<span>${escapeHtml(lr.activeAvatar)} ${escapeHtml(lr.activeName)}</span><span>${label}</span>`;
@@ -1057,7 +1056,7 @@
       for (const ch of lr.challengeOutcomes || []) {
         const row = document.createElement('div');
         row.className = `result-row${ch.won ? ' ok' : ''}`;
-        row.innerHTML = `<span>${escapeHtml(ch.avatar)} ${escapeHtml(ch.name)}</span><span>${ch.won ? '⚡ Lopás sikeres! (+120p)' : '−1🪙'}</span>`;
+        row.innerHTML = `<span>${escapeHtml(ch.avatar)} ${escapeHtml(ch.name)}</span><span>${ch.won ? '⚡ Lopás sikeres!' : '−1🪙'}</span>`;
         els.revealResultsList.appendChild(row);
       }
     }
@@ -1084,7 +1083,7 @@
         <span class="podium-rank">${medals[i] || '🏅'}</span>
         <span class="podium-avatar">${escapeHtml(w.avatar)}</span>
         <strong>${escapeHtml(w.name)}</strong>
-        <span class="muted-small">🃏 ${w.cardCount} · ⭐ ${w.points || 0}p · 🪙 ${w.tokens}</span>
+        <span class="muted-small">🃏 ${w.cardCount} · 🪙 ${w.tokens}</span>
       `;
       els.podiumCards.appendChild(card);
     });
@@ -1099,7 +1098,7 @@
       li.className = `standing-row${p.id === myPlayerId ? ' me' : ''}`;
       li.innerHTML = `
         <span><strong>${idx + 1}.</strong> ${escapeHtml(p.avatar)} <strong>${escapeHtml(p.name)}</strong></span>
-        <span class="result-row-badges"><span>🃏 ${p.cardCount}/${state.settings.targetCards}</span><span>⭐ ${p.points || 0}p</span><span>🪙 ${p.tokens}</span></span>
+        <span class="result-row-badges"><span>🃏 ${p.cardCount}/${state.settings.targetCards}</span><span>🪙 ${p.tokens}</span></span>
       `;
       targetEl.appendChild(li);
     });

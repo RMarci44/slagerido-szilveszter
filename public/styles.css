@@ -1541,10 +1541,16 @@ input:focus {
 .result-row-badges {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.result-row-badges > span {
+  white-space: nowrap;
 }
 
 /* Podium */
@@ -1611,12 +1617,23 @@ input:focus {
   background: rgba(255, 255, 255, 0.04);
 }
 
+.standing-row > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .standing-row.me {
   border: 1px solid var(--border-strong);
   background: var(--gold-soft);
 }
 
 /* Reaction Dock & Bottom Bar */
+body.phase-gameover .reaction-dock {
+  display: none;
+}
+
 .reaction-dock {
   position: fixed;
   right: 12px;
