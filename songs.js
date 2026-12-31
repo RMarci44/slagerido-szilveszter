@@ -4,6 +4,7 @@
 //   hu    = Magyar slágerek és klasszikusok
 //   intl  = Nemzetközi világslágerek
 //   edm   = Elektronikus, house, techno, trance, DnB & club himnuszok
+//   pop   = Pop slágerek, ikonikus rádiós és dance-pop himnuszok
 //   retro = 80-as, 90-es és 2000-es évek bulihimnuszai
 //   rock  = Rock & pop-rock himnuszok
 
@@ -12,7 +13,13 @@ const DECKS = [
     id: 'mix',
     name: 'Szilveszteri Mix',
     emoji: '🥂',
-    description: 'Minden magyar, nemzetközi, retro, rock és elektronikus sláger egyben (1961–2025)'
+    description: 'Minden magyar, nemzetközi, pop, elektronikus, retro és rock sláger egyben (1961–2025)'
+  },
+  {
+    id: 'pop',
+    name: 'Pop Slágerek',
+    emoji: '🎤',
+    description: 'Örökzöld és mai rádiós pop himnuszok itthonról és külföldről (ABBA-tól Sabrina Carpenterig)'
   },
   {
     id: 'edm',
@@ -436,22 +443,110 @@ const RAW_SONGS = [
   { artist: 'Benson Boone', title: 'Beautiful Things', year: 2024, tags: ['intl', 'rock'] },
   { artist: 'Teddy Swims', title: 'Lose Control', year: 2023, tags: ['intl'] },
   { artist: 'Tate McRae', title: 'greedy', year: 2023, tags: ['intl'] },
-  { artist: 'Alex Warren', title: 'Ordinary', year: 2025, tags: ['intl'] }
+  { artist: 'Alex Warren', title: 'Ordinary', year: 2025, tags: ['intl', 'pop'] },
+
+  // =========================================================================
+  // EXTRA POP SLÁGEREK (1980 – 2025)
+  // =========================================================================
+  { artist: 'George Michael', title: 'Careless Whisper', year: 1984, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Madonna', title: 'Material Girl', year: 1984, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Madonna', title: 'Into the Groove', year: 1985, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Whitney Houston', title: 'How Will I Know', year: 1985, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Michael Jackson', title: 'Beat It', year: 1982, tags: ['pop', 'intl', 'rock', 'retro'] },
+  { artist: 'Michael Jackson', title: 'Smooth Criminal', year: 1987, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Britney Spears', title: 'Toxic', year: 2003, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Britney Spears', title: 'Oops!...I Did It Again', year: 2000, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Backstreet Boys', title: 'I Want It That Way', year: 1999, tags: ['pop', 'intl', 'retro'] },
+  { artist: '*NSYNC', title: 'Bye Bye Bye', year: 2000, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Christina Aguilera', title: 'Genie in a Bottle', year: 1999, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Jennifer Lopez', title: 'Waiting for Tonight', year: 1999, tags: ['pop', 'intl', 'edm', 'retro'] },
+  { artist: 'Destiny\'s Child', title: 'Say My Name', year: 1999, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Robbie Williams', title: 'Angels', year: 1997, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Robbie Williams', title: 'Feel', year: 2002, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Nelly Furtado', title: 'Maneater', year: 2006, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Nelly Furtado', title: 'Say It Right', year: 2006, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Gwen Stefani', title: 'Hollaback Girl', year: 2005, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Kelly Clarkson', title: 'Since U Been Gone', year: 2004, tags: ['pop', 'intl', 'rock', 'retro'] },
+  { artist: 'P!nk', title: 'So What', year: 2008, tags: ['pop', 'intl', 'rock', 'retro'] },
+  { artist: 'Rihanna', title: 'Don\'t Stop the Music', year: 2007, tags: ['pop', 'intl', 'edm', 'retro'] },
+  { artist: 'Rihanna', title: 'Only Girl (In The World)', year: 2010, tags: ['pop', 'intl', 'edm'] },
+  { artist: 'Rihanna', title: 'Diamonds', year: 2012, tags: ['pop', 'intl'] },
+  { artist: 'Beyoncé', title: 'Single Ladies (Put a Ring on It)', year: 2008, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Beyoncé', title: 'Halo', year: 2008, tags: ['pop', 'intl', 'retro'] },
+  { artist: 'Katy Perry', title: 'California Gurls', year: 2010, tags: ['pop', 'intl'] },
+  { artist: 'Katy Perry', title: 'Teenage Dream', year: 2010, tags: ['pop', 'intl'] },
+  { artist: 'Katy Perry', title: 'Roar', year: 2013, tags: ['pop', 'intl'] },
+  { artist: 'Lady Gaga', title: 'Just Dance', year: 2008, tags: ['pop', 'intl', 'edm', 'retro'] },
+  { artist: 'Lady Gaga', title: 'Telephone', year: 2010, tags: ['pop', 'intl', 'edm'] },
+  { artist: 'Kesha', title: 'TiK ToK', year: 2009, tags: ['pop', 'intl', 'edm', 'retro'] },
+  { artist: 'Carly Rae Jepsen', title: 'Call Me Maybe', year: 2011, tags: ['pop', 'intl'] },
+  { artist: 'One Direction', title: 'What Makes You Beautiful', year: 2011, tags: ['pop', 'intl'] },
+  { artist: 'Bruno Mars', title: 'Locked out of Heaven', year: 2012, tags: ['pop', 'intl'] },
+  { artist: 'Bruno Mars', title: '24K Magic', year: 2016, tags: ['pop', 'intl'] },
+  { artist: 'Taylor Swift', title: 'Blank Space', year: 2014, tags: ['pop', 'intl'] },
+  { artist: 'Taylor Swift', title: 'Anti-Hero', year: 2022, tags: ['pop', 'intl'] },
+  { artist: 'Ariana Grande', title: 'Into You', year: 2016, tags: ['pop', 'intl'] },
+  { artist: 'Ariana Grande', title: 'thank u, next', year: 2018, tags: ['pop', 'intl'] },
+  { artist: 'Ariana Grande', title: '7 rings', year: 2019, tags: ['pop', 'intl'] },
+  { artist: 'Ariana Grande', title: 'yes, and?', year: 2024, tags: ['pop', 'intl', 'edm'] },
+  { artist: 'Justin Bieber', title: 'Love Yourself', year: 2015, tags: ['pop', 'intl'] },
+  { artist: 'Ed Sheeran', title: 'Thinking out Loud', year: 2014, tags: ['pop', 'intl'] },
+  { artist: 'Ed Sheeran', title: 'Bad Habits', year: 2021, tags: ['pop', 'intl', 'edm'] },
+  { artist: 'Maroon 5', title: 'Moves Like Jagger', year: 2011, tags: ['pop', 'intl'] },
+  { artist: 'Maroon 5', title: 'Sugar', year: 2014, tags: ['pop', 'intl'] },
+  { artist: 'Camila Cabello', title: 'Havana', year: 2017, tags: ['pop', 'intl'] },
+  { artist: 'Shawn Mendes', title: 'Señorita', year: 2019, tags: ['pop', 'intl'] },
+  { artist: 'The Weeknd', title: 'Save Your Tears', year: 2020, tags: ['pop', 'intl'] },
+  { artist: 'Doja Cat', title: 'Say So', year: 2019, tags: ['pop', 'intl'] },
+  { artist: 'Doja Cat', title: 'Kiss Me More', year: 2021, tags: ['pop', 'intl'] },
+  { artist: 'Olivia Rodrigo', title: 'good 4 u', year: 2021, tags: ['pop', 'intl', 'rock'] },
+  { artist: 'Olivia Rodrigo', title: 'vampire', year: 2023, tags: ['pop', 'intl'] },
+  { artist: 'Lana Del Rey', title: 'Summertime Sadness', year: 2012, tags: ['pop', 'intl'] },
+  { artist: 'Lorde', title: 'Royals', year: 2013, tags: ['pop', 'intl'] },
+  { artist: 'SZA', title: 'Kill Bill', year: 2022, tags: ['pop', 'intl'] },
+  { artist: 'Gracie Abrams', title: 'That’s So True', year: 2024, tags: ['pop', 'intl'] },
+  { artist: 'Sabrina Carpenter', title: 'Please Please Please', year: 2024, tags: ['pop', 'intl'] },
+  { artist: 'Chappell Roan', title: 'HOT TO GO!', year: 2023, tags: ['pop', 'intl'] },
+  { artist: 'Király Viktor', title: 'Solo', year: 2009, tags: ['pop', 'hu'] },
+  { artist: 'Szandi', title: 'Szerelmes szívek', year: 1990, tags: ['pop', 'hu', 'retro'] }
 ];
 
-// Deduplicate by normalized artist + title
+// Artists whose catalog songs automatically belong in the Pop deck as well
+const POP_ARTISTS = new Set([
+  'abba', 'neoton família', 'hungária', 'dolly roll', 'zoltán erika', 'pa-dö-dő',
+  'első emelet', 'r-go', 'tnt', 'zséda', 'caramel', 'nox', 'rúzsa magdi', 'byealex',
+  'honeybeast', 'margaret island', 'wellhello', 'halott pénz', 'valmar', 'azahriah',
+  'michael jackson', 'whitney houston', 'cyndi lauper', 'wham!', 'madonna', 'rick astley',
+  'spice girls', 'backstreet boys', 'britney spears', 'cher', 'kylie minogue', 'shakira',
+  'justin timberlake', 'rihanna', 'katy perry', 'lady gaga', 'beyoncé', 'adele',
+  'bruno mars', 'gotye', 'pharrell williams', 'mark ronson', 'sia', 'taylor swift',
+  'justin bieber', 'ed sheeran', 'luis fonsi', 'dua lipa', 'billie eilish', 'tones and i',
+  'the weeknd', 'harry styles', 'olivia rodrigo', 'miley cyrus', 'sabrina carpenter',
+  'chappell roan', 'rosé', 'lady gaga & bruno mars', 'tate mcrae', 'benson boone',
+  'teddy swims', 'charli xcx', 'a-ha', 'roxette', 'ace of base', 'celine dion',
+  'los del río', 'lou bega', 'black eyed peas', 'usher', 'flo rida', 'pitbull', 'lmfao',
+  'psy', 'macklemore & ryan lewis', 'jackson 5', 'bee gees', 'village people',
+  'earth, wind & fire', 'gloria gaynor', 'aretha franklin', 'marvin gaye', 'stevie wonder',
+  'elvis presley', 'ben e. king', 'o-zone', 'cascada', 'tears for fears'
+]);
+
+// Deduplicate by normalized artist + title and enrich pop tags
 const _seen = new Set();
 const SONGS = [];
 for (const s of RAW_SONGS) {
   const key = `${s.artist.toLowerCase().trim()}::${s.title.toLowerCase().trim()}`;
   if (_seen.has(key)) continue;
   _seen.add(key);
+  const tags = new Set(s.tags);
+  if (POP_ARTISTS.has(s.artist.toLowerCase().trim())) {
+    tags.add('pop');
+  }
   SONGS.push({
     id: `s_${SONGS.length + 1}`,
     artist: s.artist,
     title: s.title,
     year: s.year,
-    tags: s.tags
+    tags: [...tags]
   });
 }
 
